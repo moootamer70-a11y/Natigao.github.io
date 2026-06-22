@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج الطلاب</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary: #1a3c5e;
+            --primary-light: #2a5298;
+            --accent: #e8c84c;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --error: #c0392b;
+            --error-bg: #fff0f0;
+            --text: #2d3748;
+            --text-light: #5a6c7d;
+            --border: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.12);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #e8edf5 0%, #dce3ed 30%, #eef2f7 60%, #e4e9f3 100%);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px;
+            right: -120px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(42, 82, 152, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -140px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(232, 200, 76, 0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 0;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1a3c5e 0%, #1f4d7a 40%, #2a5298 100%);
+            padding: 22px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e8c84c, #f0d878, #e8c84c);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .card-header .icon-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            margin-bottom: 10px;
+            font-size: 26px;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-header h2 {
+            color: #ffffff;
+            font-size: 1.5em;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+
+        .card-header .subtitle {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.85em;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .card-body {
+            padding: 24px 28px 28px;
+        }
+
+        .status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95em;
+            margin-bottom: 16px;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .status-banner.loading {
+            background: #fff8e7;
+            color: #b76e00;
+            border: 1.5px solid #fde4b3;
+        }
+
+        .status-banner.success {
+            background: #e8f5e9;
+            color: #1e6e2f;
+            border: 1.5px solid #b9dfc5;
+        }
+
+        .status-banner.error {
+            background: #fff0f0;
+            color: #b52828;
+            border: 1.5px solid #f5c6c6;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #fde4b3;
+            border-top-color: #f57c00;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+            color: #9aa8b9;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 48px 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1em;
+            text-align: right;
+            outline: none;
+            background: #fafbfc;
+            transition: var(--transition);
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary-light);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.07);
+        }
+
+        .input-wrapper input:focus+.input-icon {
+            color: var(--primary-light);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #bcc5d1;
+            font-size: 0.9em;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2a5298 0%, #1e4a85 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 1em;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 700;
+            font-family: inherit;
+            transition: var(--transition);
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(42, 82, 152, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #1f4d7a 0%, #163b63 100%);
+            box-shadow: 0 6px 22px rgba(42, 82, 152, 0.4);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+        }
+
+        button:disabled {
+            background: #bcc5d1;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            display: none;
+            margin-top: 18px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            animation: fadeSlideIn 0.4s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card .result-header {
+            padding: 14px 18px;
+            font-weight: 700;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-card.success .result-header {
+            background: #e8f5e9;
+            color: #1e6e2f;
+            border-bottom: 1px solid #c8e6c9;
+        }
+
+        .result-card.error .result-header {
+            background: #fff0f0;
+            color: #b52828;
+            border-bottom: 1px solid #f5c6c6;
+        }
+
+        .result-card .result-body {
+            padding: 16px 18px;
+            background: #fefefe;
+        }
+
+        .result-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            transition: var(--transition);
+            background: #fafcfd;
+            border: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-row:hover {
+            background: #f4f8fb;
+            border-color: #dce6f0;
+        }
+
+        .result-row .field-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .result-row .field-label .field-icon {
+            font-size: 1.15em;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .result-row .field-value {
+            font-weight: 700;
+            color: #1a202c;
+            font-size: 0.95em;
+            text-align: left;
+            word-break: break-word;
+        }
+
+        .icon-blue {
+            background: #e8f0fb;
+            color: #2a5298;
+        }
+
+        .icon-green {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .icon-orange {
+            background: #fff3e6;
+            color: #e67e22;
+        }
+
+        .icon-purple {
+            background: #f3edf9;
+            color: #6c3faa;
+        }
+
+        .icon-teal {
+            background: #e6f7f5;
+            color: #0d7b6f;
+        }
+
+        .icon-pink {
+            background: #fde8f0;
+            color: #b93d6e;
+        }
+
+        .icon-amber {
+            background: #fffbe6;
+            color: #b8860b;
+        }
+
+        .icon-indigo {
+            background: #eef1fb;
+            color: #3f51b5;
+        }
+
+        .watermark {
+            text-align: center;
+            font-size: 0.7em;
+            color: #cbd5e0;
+            margin-top: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 480px) {
+            .card-header {
+                padding: 18px 18px;
+            }
+            .card-header h2 {
+                font-size: 1.25em;
+            }
+            .card-body {
+                padding: 16px 14px 20px;
+            }
+            .result-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+                padding: 10px 12px;
+            }
+            .result-row .field-value {
+                text-align: right;
+            }
+            button {
+                padding: 12px 16px;
+                font-size: 0.95em;
+            }
+            .input-wrapper input {
+                padding: 12px 42px 12px 12px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="main-card">
+            <!-- رأس البطاقة -->
+            <div class="card-header">
+                <div class="icon-circle">📋</div>
+                <h2>استعلام نتيجة الطالب</h2>
+                <p class="subtitle">أدخل رقم الجلوس لعرض النتيجة</p>
+            </div>
+
+            <!-- جسم البطاقة -->
+            <div class="card-body">
+                <!-- رسالة الحالة -->
+                <div id="statusMsg" class="status-banner loading">
+                    <span class="spinner"></span> جارٍ تحميل البيانات...
+                </div>
+
+                <!-- منطقة البحث -->
+                <div id="searchArea" style="display: none;">
+                    <div class="search-group">
+                        <div class="input-wrapper">
+                            <input type="text" id="seatInput" placeholder="أدخل رقم الجلوس هنا...">
+                            <span class="input-icon">🔍</span>
+                        </div>
+                        <button id="searchBtn" onclick="search()">
+                            <span class="btn-icon">📄</span> عرض النتيجة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة النتيجة -->
+                <div id="resultBox" class="result-card"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================================================
+        // ⚠️ حط رابط Google Sheets بتاعك هنا
+        // ====================================================
+        const SHEET_LINK_OR_ID = 'https://docs.google.com/spreadsheets/d/1nOszBGgdkCL1U4bUHjUREDJTsjMUqQyPA71C1i6cLL0/edit?usp=drivesdk';
+        // ====================================================
+
+        const iconPool = [
+            { cls: 'icon-blue', emoji: '📌' },
+            { cls: 'icon-green', emoji: '✅' },
+            { cls: 'icon-orange', emoji: '📊' },
+            { cls: 'icon-purple', emoji: '🏅' },
+            { cls: 'icon-teal', emoji: '📖' },
+            { cls: 'icon-pink', emoji: '🎯' },
+            { cls: 'icon-amber', emoji: '⭐' },
+            { cls: 'icon-indigo', emoji: '💡' },
+            { cls: 'icon-blue', emoji: '🔹' },
+            { cls: 'icon-green', emoji: '🏆' },
+            { cls: 'icon-orange', emoji: '📝' },
+            { cls: 'icon-purple', emoji: '🎓' },
+            { cls: 'icon-teal', emoji: '📅' },
+            { cls: 'icon-pink', emoji: '🔖' },
+        ];
+
+        let headers = [];
+        let studentMap = new Map(); // خريطة للبحث الفوري (في الذاكرة المؤقتة فقط)
+        let dataLoaded = false;
+
+        const statusMsg = document.getElementById('statusMsg');
+        const searchArea = document.getElementById('searchArea');
+        const seatInput = document.getElementById('seatInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultBox = document.getElementById('resultBox');
+
+        // استخراج المعرف من الرابط
+        function getSheetId(input) {
+            const match = input.trim().match(/\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : input.trim();
+        }
+
+        // أيقونة لكل حقل
+        function getFieldIcon(index) {
+            const icon = iconPool[index % iconPool.length];
+            return `<span class="field-icon ${icon.cls}">${icon.emoji}</span>`;
+        }
+
+        // تحليل CSV سريع
+        function parseCSV(csvText) {
+            const rows = [];
+            const lines = csvText.trim().split(/\r?\n/);
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (!line.trim()) continue;
+                
+                const cells = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let j = 0; j < line.length; j++) {
+                    const ch = line[j];
+                    
+                    if (ch === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (ch === ',' && !inQuotes) {
+                        cells.push(current.trim());
+                        current = '';
+                    } else {
+                        current += ch;
+                    }
+                }
+                cells.push(current.trim());
+                rows.push(cells);
+            }
+            
+            return rows;
+        }
+
+        // بناء خريطة الطلاب للبحث الفوري O(1)
+        function buildStudentMap(studentsArray) {
+            const map = new Map();
+            for (let i = 0; i < studentsArray.length; i++) {
+                const seatNumber = String(studentsArray[i][0]).trim();
+                if (seatNumber) {
+                    map.set(seatNumber, studentsArray[i]);
+                }
+            }
+            return map;
+        }
+
+        // تحميل البيانات من Google Sheets مباشرة
+        async function loadData() {
+            const sheetId = getSheetId(SHEET_LINK_OR_ID);
+
+            if (!sheetId) {
+                statusMsg.innerHTML = '❌ الرابط مش صحيح. تأكد إنك حطيت الرابط كله في المتغير <code>SHEET_LINK_OR_ID</code>.';
+                statusMsg.className = 'status-banner error';
+                return;
+            }
+
+            try {
+                statusMsg.innerHTML = '<span class="spinner"></span> جارٍ تحميل البيانات من Google Sheets...';
+                statusMsg.className = 'status-banner loading';
+
+                const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+                const response = await fetch(csvUrl);
+
+                if (!response.ok) {
+                    throw new Error('الملف مش متاح. تأكد إنه عام (أي شخص لديه الرابط ← عارض)');
+                }
+
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+
+                if (rows.length < 2) {
+                    throw new Error('الملف لازم يكون فيه صف عناوين وصف بيانات واحد على الأقل');
+                }
+
+                headers = rows[0];
+                const studentsArray = rows.slice(1);
+                
+                // بناء الخريطة في الذاكرة المؤقتة فقط (RAM)
+                studentMap = buildStudentMap(studentsArray);
+                dataLoaded = true;
+
+                statusMsg.innerHTML = `✅ تم تحميل ${studentsArray.length.toLocaleString()} طالب - جاهز للاستعلام`;
+                statusMsg.className = 'status-banner success';
+                searchArea.style.display = 'block';
+                searchBtn.disabled = false;
+
+                // تركيز على حقل البحث تلقائياً
+                setTimeout(() => seatInput.focus(), 300);
+
+            } catch (err) {
+                statusMsg.innerHTML = '❌ فشل تحميل البيانات: ' + err.message;
+                statusMsg.className = 'status-banner error';
+                console.error('فشل التحميل:', err);
+            }
+        }
+
+        // البحث الفوري عن الطالب
+        function search() {
+            const seatNum = seatInput.value.trim();
+            resultBox.style.display = 'none';
+            resultBox.className = 'result-card';
+
+            if (!seatNum) {
+                resultBox.innerHTML = `
+                    <div class="result-header" style="background:#fff8e7;color:#b76e00;border-bottom:1px solid #fde4b3;">⚠️ تنبيه</div>
+                    <div class="result-body" style="text-align:center;color:#8b6914;">الرجاء إدخال رقم الجلوس أولاً</div>
+                `;
+                resultBox.className = 'result-card error';
+                resultBox.style.display = 'block';
+                seatInput.focus();
+                return;
+            }
+
+            if (!dataLoaded) {
+                resultBox.innerHTML = `
+                    <div class="result-header" style="background:#fff8e7;color:#b76e00;border-bottom:1px solid #fde4b3;">⚠️ انتظر</div>
+                    <div class="result-body" style="text-align:center;color:#8b6914;">لم يتم تحميل البيانات بعد، يُرجى الانتظار...</div>
+                `;
+                resultBox.className = 'result-card error';
+                resultBox.style.display = 'block';
+                return;
+            }
+
+            // البحث الفوري O(1) - يبحث بين 400 ألف طالب في أجزاء من الثانية
+            const student = studentMap.get(seatNum);
+
+            if (student) {
+                let rowsHtml = '';
+                for (let i = 0; i < headers.length; i++) {
+                    rowsHtml += `
+                        <div class="result-row">
+                            <span class="field-label">${getFieldIcon(i)} ${headers[i]}</span>
+                            <span class="field-value">${student[i] || '—'}</span>
+                        </div>
+                    `;
+                }
+                resultBox.innerHTML = `
+                    <div class="result-header">🎉 تم العثور على النتيجة</div>
+                    <div class="result-body">
+                        ${rowsHtml}
+                        <div class="watermark">🔒 نتيجة رسمية · للاطلاع فقط</div>
+                    </div>
+                `;
+                resultBox.className = 'result-card success';
+                resultBox.style.display = 'block';
+            } else {
+                resultBox.innerHTML = `
+                    <div class="result-header">❌ غير موجود</div>
+                    <div class="result-body" style="text-align:center;padding:20px;">
+                        <span style="font-size:2.5em;display:block;margin-bottom:8px;">🔍</span>
+                        <strong>رقم الجلوس "${seatNum}" غير موجود</strong>
+                        <p style="color:#7a8a9a;margin-top:6px;font-size:0.85em;">تأكد من الرقم وحاول مرة أخرى</p>
+                    </div>
+                `;
+                resultBox.className = 'result-card error';
+                resultBox.style.display = 'block';
+            }
+        }
+
+        // دعم الضغط على Enter للبحث
+        seatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                search();
+            }
+        });
+
+        // بدء التحميل أول ما الصفحة تفتح
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
